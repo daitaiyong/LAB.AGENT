@@ -21,6 +21,21 @@ const router = createRouter({
           path: 'labequipment',
           name: 'LabEquipment',
           component: () => import('@/views/LabEquipment.vue')
+        },
+        {
+          path: 'my-reservation',
+          name: 'MyReservation',
+          component: () => import('@/views/MyReservation.vue')
+        },
+        {
+          path: 'audit-reservation',
+          name: 'AuditReservation',
+          component: () => import('@/views/AuditReservation.vue')
+        },
+        {
+          path: 'ai-chat',
+          name: 'AIChat',
+          component: () => import('@/views/AIChat.vue')
         }
       ]
     },

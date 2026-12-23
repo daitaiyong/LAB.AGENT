@@ -9,13 +9,19 @@ from app.schemas.lab import LabCreateRequest, LabResponse, LabUpdateRequest
 
 
 def get_lab_page_list(
-    db: Session, page: int, page_size: int, keywords: str | None = None
+    db: Session,
+    page: int,
+    page_size: int,
+    status: int | None = None,
+    keywords: str | None = None,
 ):
     query = db.query(Lab)
     if keywords:
         query = query.filter(
             or_(Lab.name.ilike(f"%{keywords}%"), Lab.location.ilike(f"%{keywords}%"))
         )
+    if status:
+        query = query.filter(Lab.status == status)
     total = query.count()
     items = (
         query.order_by(Lab.id.desc())

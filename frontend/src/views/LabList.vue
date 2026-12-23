@@ -74,6 +74,11 @@
         </div>
       </div>
     </el-card>
+    <reserve-dialog
+      v-model:visible="reserveVisible"
+      :lab-id="currentLab?.id"
+      :lab-name="currentLab?.name"
+    ></reserve-dialog>
   </div>
 </template>
 
@@ -81,6 +86,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { getLabPageList } from '@/api/lab'
 import { Search } from '@element-plus/icons-vue'
+import ReserveDialog from '@/components/ReserveDialog.vue'
 import { ElMessage } from 'element-plus'
 import router from '@/router'
 
@@ -97,8 +103,11 @@ const handleViewEquipment = (lab) => {
   router.push({ path: '/manager/labequipment', query: { lab_id: lab.id } })
 }
 
+const reserveVisible = ref(false)
+const currentLab = ref(null)
 const handleReserve = (lab) => {
-  ElMessage.info(`稍后开发预约实验室 ${lab.name}`)
+  currentLab.value = lab
+  reserveVisible.value = true
 }
 
 // 加载分页数据

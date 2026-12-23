@@ -1,8 +1,10 @@
-from fastapi import FastAPI
+import traceback
+
 from app.database import Base, engine
 from app.models.user import User
 from app.models.lab import Lab
 from app.models.equipment import Equipment
+from app.models.reservation import Reservation
 from app.api import router
 from fastapi.staticfiles import StaticFiles
 from app.config import UPLOAD_DIR
@@ -16,10 +18,33 @@ from app.common.exceptions import (
     validation_exception_handler,
     global_exception_handler,
 )
+import asyncio
+from app.services import kb_service, reservation_service
+from contextlib import asynccontextmanager
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        await asyncio.to_thread(kb_service.warmup)
+    except Exception:
+        traceback.print_exc()
+    task = asyncio.create_task(
+        reservation_service.run_expire_scan()
+    )  # 启动项目开启异步的扫描任务
+    try:
+        yield
+    finally:
+        task.cancel()  # 关闭项目同时取消异步任务
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+
+
+app = FastAPI(lifespan=lifespan)
 
 origins = [
     "http://localhost:5173",
